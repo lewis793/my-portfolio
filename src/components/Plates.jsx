@@ -3,6 +3,8 @@
 // the meaning, and the real links sit under the text.
 import { useEffect, useRef, useState } from 'react';
 import { useLoop, reducedMotion } from '../lib/motion.js';
+import F1Board from './F1Board.jsx';
+import RACES from '../data/f1.js';
 
 const BRICK = ['#e3262f', '#ffcd03', '#2bb34a', '#1e6fd9', '#ff7a1a', '#9b5de5', '#00b2c8', '#f45ba1'];
 
@@ -319,8 +321,35 @@ function GoKarya({ active, forced = null }) {
   );
 }
 
+/* ------------------------------------------------------------------ F1 strategy model */
+// A safety car sweeps through Lusail 2026 and the strategies re-rank as it goes.
+const LUSAIL = RACES.find((r) => r.id === 'Lusail');
+
+function F1({ active }) {
+  const [lap, setLap] = useState(null);
+  useLoop(active && !reducedMotion(), async (wait) => {
+    setLap(null);
+    await wait(1800);
+    for (const l of LUSAIL.sc.laps) {
+      if (l > LUSAIL.laps - 8) break;
+      setLap(l);
+      await wait(l === LUSAIL.sc.laps[0] ? 700 : 330);
+    }
+    await wait(1400);
+  });
+  return (
+    <>
+      <div className="f1p-head">
+        <b>Lusail 2026</b>
+        <span className={lap ? 'sc' : ''}>{lap ? `Safety car, lap ${lap}` : 'Expected'}</span>
+      </div>
+      <F1Board race={LUSAIL} scLap={lap} compact />
+    </>
+  );
+}
+
 /* ------------------------------------------------------------------ Frame */
-const PLATES = { blocksmash: BlockSmash, whisper: Whisper, eidolon: Eidolon, platform: Platform, gokarya: GoKarya };
+const PLATES = { blocksmash: BlockSmash, whisper: Whisper, eidolon: Eidolon, platform: Platform, gokarya: GoKarya, f1: F1 };
 
 // The bare drawing, used in the hero desktop's windows and the gokarya.com case study.
 export function PlateBody({ kind, active, ...rest }) {

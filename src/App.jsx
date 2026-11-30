@@ -204,7 +204,7 @@ export default function App() {
           <div className="footer-meta">
             <span>&copy; {new Date().getFullYear()} Lewis Grice</span>
             <span>
-              Press <button type="button" className="link-button" onClick={() => setPaletteOpen(true)}>{kbd}</button> to jump anywhere.
+              <span className="kbd-hint">Press <button type="button" className="link-button" onClick={() => setPaletteOpen(true)}>{kbd}</button> to jump anywhere. </span>
               Older university code is on <ExternalLink href={links.githubUni}>my university GitHub</ExternalLink>.
             </span>
           </div>

@@ -60,8 +60,9 @@ export default function Hero() {
       });
     });
 
-    // The headline drifts up and fades as the hero scrolls away.
-    gsap.to('.hero-inner', {
+    // The headline drifts up and fades as the hero scrolls away. Not on phones: the hero is
+    // taller than the screen there, so the facts would fade before you've read them.
+    if (!window.matchMedia('(max-width: 760px)').matches) gsap.to('.hero-inner', {
       yPercent: -12, opacity: 0.25, ease: 'none',
       scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
     });

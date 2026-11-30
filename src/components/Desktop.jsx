@@ -7,11 +7,15 @@ import { gsap, reducedMotion, scrollToTarget } from '../lib/motion.js';
 // its window (the headline sends a `heroproject` event).
 const APPS = [
   { key: 'platform', title: 'Delivery platform', at: [0.04, 0.1] },
-  { key: 'whisper', title: 'Whisper', at: [0.3, 0.15] },
+  { key: 'f1', title: 'F1 strategy', at: [0.3, 0.13] },
   { key: 'blocksmash', title: 'Block Smash', at: [0.16, 0.26] },
-  { key: 'eidolon', title: 'Eidolon', at: [0.38, 0.29] },
+  { key: 'whisper', title: 'Whisper', at: [0.5, 0.22] },
+  { key: 'eidolon', title: 'Eidolon', at: [0.38, 0.32] },
 ];
-const FIRST_OPEN = ['platform', 'whisper', 'blocksmash'];
+const FIRST_OPEN = ['platform', 'f1', 'blocksmash'];
+// Phones show one window at a time, above a dock.
+const PHONE = '(max-width: 640px)';
+const isPhone = () => typeof window !== 'undefined' && window.matchMedia(PHONE).matches;
 
 function Icon({ kind }) {
   switch (kind) {
@@ -44,6 +48,19 @@ function Icon({ kind }) {
           {[7, 13, 9, 15, 6, 11].map((h, i) => (
             <rect key={i} x={17 + i * 3.4} y={20 - h / 2} width="2" height={h} rx="1" fill="#e8eaef" />
           ))}
+        </svg>
+      );
+    case 'f1':
+      return (
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="10" fill="#13161c" />
+          <rect x="7" y="11" width="11" height="4" rx="2" fill="#FFD12E" />
+          <rect x="19.5" y="11" width="13.5" height="4" rx="2" fill="#E6E6E6" />
+          <rect x="7" y="18" width="15" height="4" rx="2" fill="#E8002D" />
+          <rect x="23.5" y="18" width="9.5" height="4" rx="2" fill="#FFD12E" />
+          <rect x="7" y="25" width="8" height="4" rx="2" fill="#FFD12E" />
+          <rect x="16.5" y="25" width="16.5" height="4" rx="2" fill="#E6E6E6" />
+          <rect x="21" y="8" width="3" height="24" rx="1" fill="#e10600" opacity=".85" />
         </svg>
       );
     case 'eidolon':
@@ -106,9 +123,11 @@ export default function Desktop() {
     zTop.current += 1;
     const z = zTop.current;
     let wasOpen = false;
+    const solo = isPhone();
     setWins((w) => {
       wasOpen = w[key].open;
-      return { ...w, [key]: { ...w[key], open: true, z } };
+      const next = solo ? Object.fromEntries(Object.entries(w).map(([k, v]) => [k, { ...v, open: false }])) : { ...w };
+      return { ...next, [key]: { ...w[key], open: true, z } };
     });
     requestAnimationFrame(() => {
       if (!wasOpen) animateOpen(key);
@@ -125,7 +144,8 @@ export default function Desktop() {
 
   // Open the first windows one after another once the page has settled.
   useEffect(() => {
-    const timers = FIRST_OPEN.map((k, i) => setTimeout(() => open(k), (still ? 0 : 900) + i * (still ? 0 : 260)));
+    const first = isPhone() ? ['f1'] : FIRST_OPEN;
+    const timers = first.map((k, i) => setTimeout(() => open(k), (still ? 0 : 900) + i * (still ? 0 : 260)));
     return () => timers.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -140,7 +160,7 @@ export default function Desktop() {
 
   // Drag a window by its title bar, kept inside the desktop.
   const startDrag = (key) => (e) => {
-    if (e.button !== 0 || e.target.closest('button')) return;
+    if (e.button !== 0 || e.target.closest('button') || isPhone()) return;
     const desk = deskRef.current.getBoundingClientRect();
     const el = winRefs.current[key];
     const box = el.getBoundingClientRect();
@@ -179,7 +199,7 @@ export default function Desktop() {
       <ul className="dt-icons">
         {APPS.map((a) => (
           <li key={a.key}>
-            <button type="button" ref={(el) => { iconRefs.current[a.key] = el; }} onClick={() => open(a.key)} aria-label={`Open ${a.title}`}>
+            <button type="button" ref={(el) => { iconRefs.current[a.key] = el; }} onClick={() => open(a.key)} aria-label={`Open ${a.title}`} className={wins[a.key].open ? 'is-open' : ''}>
               <Icon kind={a.key} />
               <span>{a.title}</span>
             </button>

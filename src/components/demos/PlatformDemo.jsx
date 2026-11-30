@@ -42,7 +42,7 @@ function Inbox() {
       ) : (
         <ul className="pd-list">
           {waiting.map((r) => (
-            <li key={r.id} className={`pd-row is-${r.state}`} onPointerEnter={() => setPeek(r.id)} onPointerLeave={() => setPeek(null)}>
+            <li key={r.id} className={`pd-row is-${r.state}`} onPointerEnter={(e) => e.pointerType === 'mouse' && setPeek(r.id)} onPointerLeave={(e) => e.pointerType === 'mouse' && setPeek(null)} onClick={(e) => !e.target.closest('button') && setPeek((p) => (p === r.id ? null : r.id))}>
               <span className="pd-kind">{r.kind}</span>
               <span className="pd-text">
                 {r.text}

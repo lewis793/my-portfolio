@@ -22,6 +22,7 @@ export const work = [
       '1,600+ commits, 160+ screens and 540 test files in two months.',
     ),
     hint: 'Approve a draft, or hover one to see its source',
+    touchHint: 'Approve a draft, or tap one to see its source',
     stack: ['Next.js', 'TypeScript', 'Postgres', 'Claude Agent SDK', 'Vercel'],
     uses: ['React', 'Node', 'Supabase', 'Cloud Run'],
     links: [],
@@ -38,6 +39,7 @@ export const work = [
       'Live, with a design system and a log of every design decision.',
     ),
     hint: 'Pick an industry, then move your cursor through the field',
+    touchHint: 'Pick an industry, then drag your finger through the field',
     stack: ['React', 'three.js', 'GSAP', 'Vite', 'Vercel'],
     uses: ['JavaScript'],
     links: [{ label: 'Visit gokarya.com', href: 'https://gokarya.com' }],
@@ -45,6 +47,24 @@ export const work = [
 ];
 
 export const projects = [
+  {
+    id: 'f1',
+    demo: 'f1',
+    name: 'F1 strategy',
+    kicker: 'Personal project',
+    steps: [
+      { label: 'What it is', text: 'Picks the fastest pit strategy for any F1 race, learned from 103,000 laps of race data.' },
+      { label: 'Models', text: 'Ridge regression for tyre wear, plus safety-car and overtaking models, run over about 100 race scenarios in Rust.' },
+      { label: 'Now', text: 'Called Qatar 2026’s winning plan from practice and qualifying, with the race time 0.4% out.' },
+    ],
+    hint: 'Pick a race, then drag the safety car along it',
+    stack: ['Python', 'pandas', 'NumPy', 'Rust', 'WebAssembly', 'React', 'TypeScript'],
+    uses: ['XGBoost'],
+    links: [
+      { label: 'Open the strategy site', href: 'https://lewis793.github.io/f1-strategy-model/' },
+      { label: 'Code', href: 'https://github.com/lewis793/f1-strategy-model' },
+    ],
+  },
   {
     id: 'blocksmash',
     demo: 'blocksmash',
@@ -105,15 +125,6 @@ export const university = [
     href: 'https://github.com/LG9757/diss',
   },
   {
-    id: 'f1',
-    short: 'Predicts lap times per tyre compound from practice data, then picks the fastest pit strategy.',
-    name: 'F1 strategy model',
-    summary:
-      'Predicts lap times for each tyre compound from practice data, allowing for fuel load, tyre age, driver and team, then picks the pit strategy with the shortest race time. 46 races from 2023 and 2024.',
-    stack: ['Python', 'XGBoost', 'pandas', 'scikit-learn'],
-    href: 'https://github.com/LG9757/f1-strategy-model',
-  },
-  {
     id: 'one-guard',
     short: 'A group-built finance learning platform with lessons that unlock as you go.',
     name: 'One Guard (group project)',
@@ -129,8 +140,8 @@ export const university = [
 // `uses` adds tools a project relies on that aren't worth a tag on its card.
 export const toolGroups = [
   { label: 'Languages', tools: ['TypeScript', 'JavaScript', 'Python', 'Rust', 'Java', 'Haskell'] },
-  { label: 'Frameworks', tools: ['React', 'Next.js', 'Node', 'Electron', 'Tauri', 'three.js', 'GSAP'] },
-  { label: 'AI and data', tools: ['Claude Agent SDK', 'llama.cpp', 'PyTorch', 'TensorFlow', 'XGBoost', 'pandas', 'scikit-learn'] },
+  { label: 'Frameworks', tools: ['React', 'Next.js', 'Node', 'Electron', 'Tauri', 'WebAssembly', 'three.js', 'GSAP'] },
+  { label: 'AI and data', tools: ['Claude Agent SDK', 'llama.cpp', 'PyTorch', 'TensorFlow', 'XGBoost', 'pandas'] },
   { label: 'Data and hosting', tools: ['Postgres', 'Supabase', 'SQLite', 'Vercel', 'Cloud Run'] },
 ];
 

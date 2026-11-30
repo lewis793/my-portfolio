@@ -7,11 +7,12 @@ import { scrollToTarget } from '../lib/motion.js';
 const PROJECTS = {
   platform: { label: 'Delivery platform', colour: '#6d28d9' },
   'gokarya-site': { label: 'gokarya.com', colour: '#c4b5fd' },
+  f1: { label: 'F1 strategy', colour: '#e10600' },
   blocksmash: { label: 'Block Smash', colour: '#e3262f' },
   whisper: { label: 'Whisper', colour: '#3b4a6b' },
   eidolon: { label: 'Eidolon', colour: '#c4623f' },
   dissertation: { label: 'Dissertation', colour: 'var(--muted)' },
-  f1: { label: 'F1 model', colour: 'var(--muted)' },
+
   'one-guard': { label: 'One Guard', colour: 'var(--muted)' },
   coursework: { label: 'Coursework', colour: 'var(--muted)' },
 };
@@ -129,7 +130,9 @@ export default function Tools({ groups, columns, workIds }) {
       </div>
 
       <p className="tk-hint">
-        {pinned ? `${pinned}: ${projectsFor(pinned).map((id) => PROJECTS[id].label).join(', ')}. Tap it again to clear.` : 'Point at a tool to see where I’ve used it, or at a project to see what it’s built with.'}
+        {pinned ? `${pinned}: ${projectsFor(pinned).map((id) => PROJECTS[id].label).join(', ')}. Tap it again to clear.` : window.matchMedia('(hover: none)').matches
+            ? 'Tap a tool to see where I’ve used it. Tap a project to open it.'
+            : 'Point at a tool to see where I’ve used it, or at a project to see what it’s built with.'}
       </p>
     </div>
   );

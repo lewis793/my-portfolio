@@ -3,7 +3,7 @@
 The reference for how the site looks. Changing it is normal; add a line to the Decisions Log when you do.
 
 ## Idea
-The site is a quiet, neutral frame, and the work carries the colour. Each project gets a **plate**: a small drawing of the real thing in that project's own palette (Block Smash's brick toy set, Eidolon's obsidian and marble, Whisper's dictation bar, the GoKarya violet void, the GoKarya platform's review inbox). Plates live in `src/components/Plates.jsx` and are decorative (`aria-hidden`). The text beside them carries the meaning.
+The site is a quiet, neutral frame, and the work carries the colour. Each project gets a **plate**: a small drawing of the real thing in that project's own palette (the F1 strategy board on its dark timing-screen panel, Block Smash's brick toy set, Eidolon's obsidian and marble, Whisper's dictation bar, the GoKarya violet void, the GoKarya platform's review inbox). Plates live in `src/components/Plates.jsx` and are decorative (`aria-hidden`). The text beside them carries the meaning.
 
 ## Audience and job
 Recruiters, engineers and anyone who meets me at GoKarya or Bath. In thirty seconds it should show that I ship real software, and give a quick way to get in touch.
@@ -28,7 +28,7 @@ The shell avoids violet so it never reads as a GoKarya page. Dark mode follows t
 ## Layout
 - 1180px column, left-aligned. Sections are separated by a hairline and generous space.
 - Hero: a large headline, with the copy set to the right of the headline's left edge on wide screens.
-- Work: wide plate beside the text, alternating sides. Projects: three cards. University: three plain columns under a heavy rule. Toolkit: a definition list.
+- Work: one tabbed viewer, write-up beside a live demo. University: plain rows. Toolkit: a definition list.
 - Corners: 14px on plates, pill buttons, 10px on inputs.
 
 ## Motion
@@ -66,3 +66,5 @@ Plain, first person, specific. Say what a thing does and what is true about it (
 | 2026-11-26 | Hero stats are about Lewis (New York, Bath average, A levels, tutoring), not project numbers | Lewis: visitors don't know the projects yet when they see the bar, so project numbers meant nothing. Facts come from his LinkedIn. |
 | 2026-11-26 | Project write-ups: a lead sentence plus two labelled rows (Hard part, Now), copy roughly halved | Lewis: the text under each project felt like too much and the subheadings weren't obvious. |
 | 2026-11-26 | Hero restacked: short centred statement on top, desktop below | Lewis: the old sentence was too long and he wanted the text central and at the top. |
+| 2026-11-30 | F1 strategy model moved from University to Personal, with its own demo and hero window | Lewis: it's a personal project, not uni work. The demo uses the real 2026 planner data from the strategy site (`src/data/f1.js`, exported from `web/public/data/planner`): pick a race, drag the safety car, watch the plans re-rank. |
+| 2026-11-30 | Phone pass: hero desktop becomes one full-width app above an icon dock; hero no longer fades on scroll; project tabs pin under the top bar; demo sits between the intro and the details; tighter section spacing; 16px form fields; touch wording for hints | Lewis: the site should look good on a phone, not just work. |

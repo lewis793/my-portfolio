@@ -400,7 +400,72 @@ h3 { font: 650 26px/1.15 var(--display); letter-spacing: -0.02em; }
 }
 @media (max-width: 380px) {
   .wordmark { font-size: 17px; }
-  .topbar nav a[href="#contact"] { display: none; }
+}
+
+/* F1 strategy: the strategy board on the F1 site's dark panel */
+.plate-f1 {
+  container-type: size; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 14px 16px 10px;
+  background: radial-gradient(90% 70% at 100% 0%, #1c1214, #0e1014 60%); color: #e6e8eb;
+}
+.f1p-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 700 13px/1.2 'Inter', 'Segoe UI', system-ui, sans-serif; }
+.f1p-head span { font: 400 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #7d8590; transition: color .2s; }
+.f1p-head span.sc { color: #ffd12e; }
+.plate-f1 .fb { --row: min(36px, (100cqh - 64px) / 5); --lw: 60px; --gw: 50px; --cg: 8px; align-self: center; }
+.plate-f1 .fb-label { font-size: 11px; }
+.plate-f1 .fb-gap { font-size: 10.5px; }
+.plate-f1 .fb-track { height: 11px; }
+
+/* ---------- Phones: built for the thumb, not shrunk from the desktop ---------- */
+@media (max-width: 640px) {
+  .section { padding-block: 48px; }
+  .section-head { margin-bottom: 24px; }
+  .section-head h2 { font-size: 34px; }
+  .section-head p { font-size: 16px; }
+
+  #top.hero { padding-top: 36px; padding-bottom: 40px; }
+  .hero h1 { font-size: clamp(36px, 10.6vw, 46px); line-height: 1.04; }
+  .hero-note { font-size: 16px; max-width: 34ch; }
+  .hero-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hero-actions .button-solid { grid-column: 1 / -1; min-height: 48px; }
+  .hero-actions .button { min-height: 46px; }
+
+  /* Hero desktop becomes a phone: one app full width, a dock of icons underneath. */
+  .desktop { aspect-ratio: auto; height: min(112vw, 480px); margin-top: 28px; margin-inline: calc(var(--gutter) * -0.5); width: calc(100% + var(--gutter)); border-radius: 22px; }
+  .dt-win { left: 10px !important; right: 10px; top: 40px !important; width: auto; border-radius: 14px; }
+  .dt-title { cursor: default; touch-action: auto; }
+  .dt-icons { bottom: 10px; padding: 6px; gap: 2px; border-radius: 20px; }
+  .dt-icons button { position: relative; width: auto; padding: 4px; border-radius: 12px; }
+  .dt-icons button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .dt-icons svg { width: 44px; height: 44px; }
+  .dt-icons button::after { content: ''; position: absolute; left: 50%; bottom: -3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--ink); opacity: 0; transition: opacity .2s; }
+  .dt-icons button.is-open::after { opacity: .7; }
+  .dt-icons button.is-open svg { transform: translateY(-2px); }
+
+  .hero .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; margin-top: 36px; }
+  .hero .stat { padding-top: 12px; gap: 4px; }
+  .hero .stat dd { font-size: 30px; }
+  .hero .stat dt { font-size: 13.5px; line-height: 1.45; }
+
+  .uni-list a { padding: 18px 0; }
+  .uni-name { font-size: 18px; }
+  .uni-short { font-size: 15px; }
+
+  .tk-groups { gap: 20px; }
+  .tk-chips { gap: 6px; }
+  .tk-projects { margin-top: 32px; gap: 6px; }
+  .tk-token { padding: 9px 12px 9px 10px; font-size: 13.5px; }
+
+  /* 16px inputs stop iOS zooming the page when a field is focused. */
+  .form input, .form textarea { font-size: 16px; padding: 12px 14px; }
+  .form textarea { height: 96px; }
+  .f-send { width: 100%; height: 48px; }
+  .contact-head { gap: 6px 14px; }
+  .contact-head p { flex-basis: 100%; }
+
+  .footer .wrap { padding-block: 24px 32px; }
+}
+@media (hover: none) {
+  .kbd-hint { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -15,6 +15,7 @@ function buildCommands() {
     { group: 'Go to', label: 'Get in touch', run: go('contact') },
     ...[...work, ...projects].map((p) => ({ group: 'Projects', label: p.name, hint: p.stack.slice(0, 3).join(', '), run: show(p.id) })),
     ...university.map((u) => ({ group: 'University', label: u.name, run: open(u.href) })),
+    { group: 'Links', label: 'F1 strategy site', run: open('https://lewis793.github.io/f1-strategy-model/') },
     { group: 'Links', label: 'Play Block Smash', run: open('https://lewis793.github.io/blocksmash/') },
     { group: 'Links', label: 'GitHub', run: open(links.github) },
     { group: 'Links', label: 'LinkedIn', run: open(links.linkedin) },

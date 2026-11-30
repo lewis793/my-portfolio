@@ -9,7 +9,10 @@ const DEMOS = {
   blocksmash: lazy(() => import('./demos/BlockSmashGame.jsx')),
   whisper: lazy(() => import('./demos/WhisperDemo.jsx')),
   eidolon: lazy(() => import('./demos/EidolonDemo.jsx')),
+  f1: lazy(() => import('./demos/F1Demo.jsx')),
 };
+
+const touch = () => typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
 
 export default function Showcase({ groups }) {
   const all = groups.flatMap((g) => g.items);
@@ -25,6 +28,16 @@ export default function Showcase({ groups }) {
     if (!all.some((p) => p.id === id)) return;
     setCurrent(id);
     setVisited((v) => (v.has(id) ? v : new Set(v).add(id)));
+  };
+
+  // Tapping a tab while scrolled down the write-up brings the new project's start back into view.
+  const choose = (id) => {
+    select(id);
+    const body = root.current?.querySelector('.sc-body');
+    const bar = tabsRef.current?.getBoundingClientRect();
+    if (body && bar && body.getBoundingClientRect().top < bar.bottom) {
+      window.scrollBy({ top: body.getBoundingClientRect().top - bar.bottom - 12 });
+    }
   };
 
   useEffect(() => {
@@ -45,7 +58,14 @@ export default function Showcase({ groups }) {
     const measure = () => {
       const el = tabsRef.current?.querySelector(`[data-id="${current}"]`);
       const box = tabsRef.current;
-      if (el && box) setPill({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight, W: box.scrollWidth, H: box.offsetHeight });
+      if (el && box) {
+        setPill({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight, W: box.scrollWidth, H: box.offsetHeight });
+        // When the tab row scrolls sideways (phones), keep the selected tab in view.
+        if (box.scrollWidth > box.clientWidth) {
+          const left = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2;
+          box.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+        }
+      }
     };
     measure();
     window.addEventListener('resize', measure);
@@ -83,7 +103,7 @@ export default function Showcase({ groups }) {
                 aria-controls={`panel-${p.id}`}
                 tabIndex={p.id === current ? 0 : -1}
                 className={`sc-tab${p.id === current ? ' on' : ''}`}
-                onClick={() => select(p.id)}
+                onClick={() => choose(p.id)}
               >
                 {p.name}
                 {p.inProgress && <i className="sc-wip-dot" aria-label="in progress" />}
@@ -94,14 +114,16 @@ export default function Showcase({ groups }) {
         ))}
       </div>
 
-      <div className="sc-body">
-        <div className="sc-text" role="tabpanel" id={`panel-${item.id}`} aria-labelledby={item.id} key={item.id}>
+      <div className="sc-body" role="tabpanel" id={`panel-${item.id}`} aria-labelledby={item.id}>
+        <div className="sc-text sc-intro" key={`i-${item.id}`}>
           <p className="sc-kicker">{item.kicker}</p>
           <h3 className="sc-name">
             {item.name}
             {item.inProgress && <span className="sc-wip">In progress</span>}
           </h3>
           <p className="sc-lead">{item.steps[0].text}</p>
+        </div>
+        <div className="sc-text sc-more" key={`m-${item.id}`}>
           <dl className="sc-facts">
             {item.steps.slice(1).map((s) => (
               <div key={s.label}>
@@ -135,7 +157,7 @@ export default function Showcase({ groups }) {
               );
             })}
           </div>
-          <p className="cs-hint" key={item.id}>{item.hint}</p>
+          <p className="cs-hint" key={item.id}>{(touch() && item.touchHint) || item.hint}</p>
         </div>
       </div>
     </div>
