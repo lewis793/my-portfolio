@@ -369,6 +369,14 @@ h3 { font: 650 26px/1.15 var(--display); letter-spacing: -0.02em; }
 .dt-close:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); }
 .dt-win .plate { border-radius: 0; aspect-ratio: 4 / 3; }
 .dt-win .nx-app { grid-template-columns: 92px minmax(0, 1fr); font-size: 11px; }
+/* The contact form as a small window on the desktop */
+.form.form-mini { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 14px; user-select: text; -webkit-user-select: text; }
+.form-mini label { font-size: 12px; gap: 4px; }
+.form-mini input, .form-mini textarea { font-size: 14px; padding: 8px 10px; border-radius: 8px; }
+.form-mini textarea { height: 78px; max-height: 78px; }
+.form-mini .f-msg { grid-column: 1 / -1; }
+.form-mini .f-send { grid-column: 1 / -1; justify-self: start; height: 38px; }
+.form-mini .form-status { font-size: 12px; min-height: 0; margin-top: -2px; }
 
 @media (max-width: 640px) {
   .desktop { --win-w: .78; aspect-ratio: 4 / 5; }

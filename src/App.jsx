@@ -150,7 +150,7 @@ export default function App() {
           <header className="section-head">
             <h2 id="work-h">Work</h2>
           </header>
-          <Showcase groups={[{ label: 'GoKarya', items: work }, { label: 'Personal', items: projects }]} />
+          <Showcase groups={[{ label: 'Personal', items: projects }, { label: 'GoKarya', items: work }]} />
         </section>
 
         <section className="section wrap" id="university" aria-labelledby="uni-h">

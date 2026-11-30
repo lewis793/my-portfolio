@@ -23,6 +23,9 @@ export default function Tools({ groups, columns, workIds }) {
   const [tool, setTool] = useState(null);
   const [project, setProject] = useState(null);
   const [pinned, setPinned] = useState(null);
+  // On touch there's no hover, so a tap on a project pins its lines instead of opening it.
+  const [pinnedProject, setPinnedProject] = useState(null);
+  const lastPointer = useRef('mouse');
   const [lines, setLines] = useState([]);
   const box = useRef(null);
   const chipRefs = useRef({});
@@ -32,8 +35,9 @@ export default function Tools({ groups, columns, workIds }) {
   const projectsFor = (t) => columns.filter((p) => sets[p.id].has(t)).map((p) => p.id);
 
   const activeTool = tool ?? pinned;
-  const litProjects = new Set(activeTool ? projectsFor(activeTool) : project ? [project] : []);
-  const litTools = new Set(activeTool ? [activeTool] : project ? [...sets[project]] : []);
+  const activeProject = project ?? pinnedProject;
+  const litProjects = new Set(activeTool ? projectsFor(activeTool) : activeProject ? [activeProject] : []);
+  const litTools = new Set(activeTool ? [activeTool] : activeProject ? [...sets[activeProject]] : []);
   const anything = litProjects.size > 0;
 
   // Curved lines between the lit chip(s) and token(s), measured from the layout.
@@ -43,7 +47,7 @@ export default function Tools({ groups, columns, workIds }) {
       if (!root || !anything) { setLines([]); return; }
       const pairs = activeTool
         ? [...litProjects].map((p) => [activeTool, p])
-        : [...litTools].filter((t) => chipRefs.current[t]).map((t) => [t, project]);
+        : [...litTools].filter((t) => chipRefs.current[t]).map((t) => [t, activeProject]);
       setLines(pairs.map(([t, p]) => {
         const a = chipRefs.current[t]?.getBoundingClientRect();
         const b = tokenRefs.current[p]?.getBoundingClientRect();
@@ -58,7 +62,7 @@ export default function Tools({ groups, columns, workIds }) {
     window.addEventListener('resize', draw);
     return () => window.removeEventListener('resize', draw);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTool, project]);
+  }, [activeTool, activeProject]);
 
   const open = (p) => {
     if (workIds.includes(p.id)) {
@@ -92,7 +96,7 @@ export default function Tools({ groups, columns, workIds }) {
                     onPointerLeave={(e) => { if (e.pointerType === 'mouse') setTool(null); }}
                     onFocus={() => { setTool(t); setProject(null); }}
                     onBlur={() => setTool(null)}
-                    onClick={() => setPinned((p) => (p === t ? null : t))}
+                    onClick={() => { setPinned((p) => (p === t ? null : t)); setPinnedProject(null); }}
                   >
                     {t}
                   </button>
@@ -116,11 +120,20 @@ export default function Tools({ groups, columns, workIds }) {
               style={{ '--dot': meta.colour }}
               aria-disabled={!clickable}
               title={p.id === 'coursework' ? p.note : workIds.includes(p.id) ? 'Open in Work' : 'Open on GitHub'}
-              onPointerEnter={() => { setProject(p.id); setTool(null); setPinned(null); }}
-              onPointerLeave={() => setProject(null)}
-              onFocus={() => { setProject(p.id); setTool(null); }}
+              onPointerDown={(e) => { lastPointer.current = e.pointerType; }}
+              onPointerEnter={(e) => { if (e.pointerType === 'mouse') { setProject(p.id); setTool(null); setPinned(null); } }}
+              onPointerLeave={(e) => { if (e.pointerType === 'mouse') setProject(null); }}
+              onFocus={(e) => { if (e.target.matches(':focus-visible')) { setProject(p.id); setTool(null); } }}
               onBlur={() => setProject(null)}
-              onClick={() => clickable && open(p)}
+              onClick={(e) => {
+                const touch = e.detail > 0 && lastPointer.current !== 'mouse';
+                lastPointer.current = 'mouse';
+                if (touch) {
+                  setPinned(null);
+                  setTool(null);
+                  setPinnedProject((cur) => (cur === p.id ? null : p.id));
+                } else if (clickable) open(p);
+              }}
             >
               <i />
               {meta.label}
@@ -130,8 +143,10 @@ export default function Tools({ groups, columns, workIds }) {
       </div>
 
       <p className="tk-hint">
-        {pinned ? `${pinned}: ${projectsFor(pinned).map((id) => PROJECTS[id].label).join(', ')}. Tap it again to clear.` : window.matchMedia('(hover: none)').matches
-            ? 'Tap a tool to see where I’ve used it. Tap a project to open it.'
+        {pinned ? `${pinned}: ${projectsFor(pinned).map((id) => PROJECTS[id].label).join(', ')}. Tap it again to clear.`
+          : pinnedProject ? `${PROJECTS[pinnedProject].label}: ${[...sets[pinnedProject]].join(', ')}. Tap it again to clear.`
+          : window.matchMedia('(hover: none)').matches
+            ? 'Tap a tool to see where I’ve used it, or a project to see what it’s built with.'
             : 'Point at a tool to see where I’ve used it, or at a project to see what it’s built with.'}
       </p>
     </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PlateBody } from './Plates.jsx';
-import { gsap, reducedMotion, scrollToTarget } from '../lib/motion.js';
+import Contact from './Contact.jsx';
+import { gsap, reducedMotion } from '../lib/motion.js';
 
 // A small desktop in the hero. Each project is an icon; opening one shows its live drawing in a
 // window you can drag, raise and close. Hovering a project's words in the headline opens or raises
@@ -11,6 +12,7 @@ const APPS = [
   { key: 'blocksmash', title: 'Block Smash', at: [0.16, 0.26] },
   { key: 'whisper', title: 'Whisper', at: [0.5, 0.22] },
   { key: 'eidolon', title: 'Eidolon', at: [0.38, 0.32] },
+  { key: 'mail', title: 'Say hello', at: [0.27, 0.16] },
 ];
 const FIRST_OPEN = ['platform', 'f1', 'blocksmash'];
 // Phones show one window at a time, above a dock.
@@ -205,12 +207,6 @@ export default function Desktop() {
             </button>
           </li>
         ))}
-        <li>
-          <button type="button" onClick={() => scrollToTarget('#contact')} aria-label="Go to the contact form">
-            <Icon kind="mail" />
-            <span>Say hello</span>
-          </button>
-        </li>
       </ul>
 
       {APPS.map((a) => {
@@ -231,7 +227,7 @@ export default function Desktop() {
                 <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
               </button>
             </header>
-            <PlateBody kind={a.key} active />
+            {a.key === 'mail' ? <Contact mini /> : <PlateBody kind={a.key} active />}
           </section>
         );
       })}

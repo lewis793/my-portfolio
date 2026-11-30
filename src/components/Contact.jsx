@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { gsap, reducedMotion, useMagnetic } from '../lib/motion.js';
 
 const BRICK = ['#e3262f', '#ffcd03', '#2bb34a', '#1e6fd9', '#ff7a1a', '#9b5de5', '#00b2c8', '#f45ba1'];
@@ -31,7 +31,9 @@ const EMAILJS = {
 
 const LIMIT = 500;
 
-export default function Contact() {
+// `mini` is the compact version that sits in a window on the hero desktop.
+export default function Contact({ mini = false }) {
+  const countId = useId();
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState({ state: 'idle', text: '' });
   const button = useMagnetic(0.25);
@@ -71,7 +73,7 @@ export default function Contact() {
   }
 
   return (
-    <form className="form" onSubmit={onSubmit}>
+    <form className={mini ? 'form form-mini' : 'form'} onSubmit={onSubmit}>
       <label className="f-name">
         Name
         <input required maxLength={60} autoComplete="name" value={form.name} onChange={set('name')} />
@@ -83,9 +85,9 @@ export default function Contact() {
       <label className="f-msg">
         <span>
           Message
-          {form.message.length > 0 && <span id="count" className="count">{form.message.length}/{LIMIT}</span>}
+          {form.message.length > 0 && <span id={countId} className="count">{form.message.length}/{LIMIT}</span>}
         </span>
-        <textarea required maxLength={LIMIT} rows={1} value={form.message} onChange={grow} aria-describedby="count" />
+        <textarea required maxLength={LIMIT} rows={mini ? 3 : 1} value={form.message} onChange={mini ? set('message') : grow} aria-describedby={countId} />
       </label>
       <button ref={button} type="submit" className="button button-solid f-send" disabled={status.state === 'sending'}>
         {status.state === 'sending' ? 'Sending…' : 'Send'}
