@@ -8,6 +8,7 @@ import ThemeToggle from './components/ThemeToggle.jsx';
 import Tools from './components/Tools.jsx';
 import { gsap, SplitText, startSmoothScroll, scrollToTarget, reducedMotion } from './lib/motion.js';
 import { links, work, projects, university, toolGroups, coursework } from './data/content.js';
+import { posts } from './data/posts.js';
 import './App.css';
 import './motion.css';
 import './casestudy.css';
@@ -56,6 +57,8 @@ function Nav({ active }) {
       {NAV.map(({ id, label }) => (
         <a key={id} href={`#${id}`} aria-current={active === id ? 'true' : undefined}>{label}</a>
       ))}
+      {/* Shown once there's a published post (drafts count in dev). */}
+      {posts.length > 0 && <a href={`${import.meta.env.BASE_URL}blog/`}>Blog</a>}
     </nav>
   );
 }
@@ -75,6 +78,18 @@ export default function App() {
   const kbd = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
 
   useEffect(() => startSmoothScroll(), []);
+
+  // Arriving from another page with a project's id in the URL (e.g. a blog post's "Open in Work")
+  // selects that project and scrolls to the viewer.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (![...work, ...projects].some((p) => p.id === id)) return;
+    const t = setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('showproject', { detail: id }));
+      scrollToTarget('.sc');
+    }, 300);
+    return () => clearTimeout(t);
+  }, []);
 
   // In-page links scroll smoothly through Lenis.
   useEffect(() => {
@@ -196,6 +211,20 @@ export default function App() {
             <Contact />
           </div>
         </section>
+
+        {posts.length > 0 && (
+          <section className="wrap blog-teaser" aria-label="From the blog">
+            <a href={`${import.meta.env.BASE_URL}blog/${posts[0].slug}/`} className="bt-card">
+              <span className="bt-label">From the blog</span>
+              <span className="bt-title">{posts[0].title}</span>
+              <span className="bt-summary">{posts[0].summary}</span>
+            </a>
+            <a href={`${import.meta.env.BASE_URL}blog/`} className="bt-all">
+              {posts.length > 1 ? `All ${posts.length} posts` : 'Read the blog'}
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </a>
+          </section>
+        )}
       </main>
 
       <footer className="footer">

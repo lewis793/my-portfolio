@@ -12,7 +12,7 @@ const APPS = [
   { key: 'blocksmash', title: 'Block Smash', at: [0.16, 0.26] },
   { key: 'whisper', title: 'Whisper', at: [0.5, 0.22] },
   { key: 'eidolon', title: 'Eidolon', at: [0.38, 0.32] },
-  { key: 'mail', title: 'Say hello', at: [0.27, 0.16] },
+  { key: 'mail', title: 'Contact me', at: [0.27, 0.16] },
 ];
 const FIRST_OPEN = ['platform', 'f1', 'blocksmash'];
 // Phones show one window at a time, above a dock.
@@ -85,7 +85,7 @@ function Icon({ kind }) {
   }
 }
 
-function Clock() {
+export function Clock() {
   const fmt = () => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }).format(new Date());
   const [now, setNow] = useState(fmt);
   useEffect(() => {
@@ -95,7 +95,9 @@ function Clock() {
   return <span className="dt-clock" title="Time in the UK">{now}</span>;
 }
 
-export default function Desktop() {
+// `skip` leaves projects off this desktop (the blog's copy has no GoKarya work).
+export default function Desktop({ skip = [] }) {
+  const apps = APPS.filter((a) => !skip.includes(a.key));
   const deskRef = useRef(null);
   const winRefs = useRef({});
   const iconRefs = useRef({});
@@ -146,7 +148,7 @@ export default function Desktop() {
 
   // Open the first windows one after another once the page has settled.
   useEffect(() => {
-    const first = isPhone() ? ['f1'] : FIRST_OPEN;
+    const first = (isPhone() ? ['f1'] : FIRST_OPEN).filter((k) => !skip.includes(k));
     const timers = first.map((k, i) => setTimeout(() => open(k), (still ? 0 : 900) + i * (still ? 0 : 260)));
     return () => timers.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -199,7 +201,7 @@ export default function Desktop() {
       </div>
 
       <ul className="dt-icons">
-        {APPS.map((a) => (
+        {apps.map((a) => (
           <li key={a.key}>
             <button type="button" ref={(el) => { iconRefs.current[a.key] = el; }} onClick={() => open(a.key)} aria-label={`Open ${a.title}`} className={wins[a.key].open ? 'is-open' : ''}>
               <Icon kind={a.key} />
@@ -209,7 +211,7 @@ export default function Desktop() {
         ))}
       </ul>
 
-      {APPS.map((a) => {
+      {apps.map((a) => {
         const w = wins[a.key];
         if (!w.open) return null;
         return (

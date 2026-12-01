@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { scrollToTarget } from '../lib/motion.js';
 import { switchTheme } from '../lib/theme.js';
 import { links, work, projects, university } from '../data/content.js';
+import { posts } from '../data/posts.js';
 
 // Ctrl+K / Cmd+K: jump to any section or project, open a link, or switch theme.
 function buildCommands() {
@@ -13,6 +14,7 @@ function buildCommands() {
     { group: 'Go to', label: 'Work', run: go('work') },
     { group: 'Go to', label: 'University', run: go('university') },
     { group: 'Go to', label: 'Get in touch', run: go('contact') },
+    ...(posts.length ? [{ group: 'Go to', label: 'Blog', run: () => { window.location.href = `${import.meta.env.BASE_URL}blog/`; } }] : []),
     ...[...work, ...projects].map((p) => ({ group: 'Projects', label: p.name, hint: p.stack.slice(0, 3).join(', '), run: show(p.id) })),
     ...university.map((u) => ({ group: 'University', label: u.name, run: open(u.href) })),
     { group: 'Links', label: 'F1 strategy site', run: open('https://lewis793.github.io/f1-strategy-model/') },
@@ -24,12 +26,13 @@ function buildCommands() {
   ];
 }
 
-export default function CommandPalette({ open, setOpen }) {
+// `commands` replaces the main site's list (the blog passes its own).
+export default function CommandPalette({ open, setOpen, commands: given, placeholder = 'Jump to a project, section or link' }) {
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
   const input = useRef(null);
   const returnFocus = useRef(null);
-  const commands = useMemo(buildCommands, []);
+  const commands = useMemo(() => given ?? buildCommands(), [given]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -98,7 +101,7 @@ export default function CommandPalette({ open, setOpen }) {
         <input
           ref={input}
           className="palette-input"
-          placeholder="Jump to a project, section or link"
+          placeholder={placeholder}
           value={query}
           onChange={(e) => { setQuery(e.target.value); setIndex(0); }}
           role="combobox"
@@ -107,7 +110,7 @@ export default function CommandPalette({ open, setOpen }) {
           aria-activedescendant={results[index] ? `cmd-${index}` : undefined}
         />
         <ul className="palette-list" id="palette-list" role="listbox" data-lenis-prevent>
-          {results.length === 0 && <li className="palette-empty">Nothing matches “{query}”. Try a project name.</li>}
+          {results.length === 0 && <li className="palette-empty">Nothing matches “{query}”. Try another word.</li>}
           {results.map((c, i) => {
             const head = c.group !== lastGroup && !query ? c.group : null;
             lastGroup = c.group;
